@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bodubadhalu · Tell us what you think</title>
+<meta name="description" content="Bodubadhalu public workshop: share your views on the proposals.">
+<meta property="og:title" content="Bodubadhalu · Tell us what you think">
+<meta property="og:description" content="Tick one box for each proposal. Your views help shape the final proposal.">
+<meta property="og:image" content="logo.png">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <img src="logo.png" alt="Bodubadhalu" width="518" height="199">
+    <span>Public workshop</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="setup-warning" class="notice error" hidden>
+    <strong>Not connected yet.</strong> Responses can't be saved until the Google Sheet link is added to <code>config.js</code>. See <code>SETUP.md</code>.
+  </div>
+
+  <section id="already" class="notice" hidden>
+    <strong>Thanks, a response has already been sent from this device.</strong><br>
+    If someone else is using this device, they can
+    <button type="button" class="link" id="start-new">start a new response</button>.
+  </section>
+
+  <section id="form-section">
+    <h1>Tell us what you think</h1>
+    <p class="lead">Tick one box for each proposal. There are no right answers. Your views help shape the final proposal.</p>
+
+    <div class="progress" aria-hidden="true">
+      <div class="bar"><i id="bar"></i></div>
+      <span id="count">0 of 13 answered</span>
+    </div>
+
+    <form id="survey" novalidate>
+      <div id="questions"></div>
+
+      <h2><label for="comments">Anything else you'd like to tell us?</label> <span class="optional">(optional)</span></h2>
+      <div class="field">
+        <textarea id="comments" name="comments" maxlength="2000"></textarea>
+        <div class="counter"><span id="comments-count">0</span> / 2000</div>
+      </div>
+
+      <h2>About you <span class="optional">(optional)</span></h2>
+      <div class="field">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" maxlength="100" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="island">Island / atoll</label>
+        <input type="text" id="island" name="island" maxlength="100" autocomplete="address-level2">
+      </div>
+      <fieldset class="field">
+        <legend class="label">Age group</legend>
+        <div class="choices ages" id="ages"></div>
+      </fieldset>
+
+      <!-- Left empty by people; bots that fill every field are dropped. -->
+      <div class="hp" aria-hidden="true">
+        <label for="website">Website</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div id="form-error" class="notice error" role="alert" hidden></div>
+      <button type="submit" class="primary" id="submit">Send my views</button>
+      <p class="small fineprint">Your name is optional. Leave it blank to stay anonymous.</p>
+    </form>
+  </section>
+
+  <section id="done" class="done" hidden>
+    <h1>Thank you.</h1>
+    <p class="lead">Your views have been recorded and will help shape the final proposal.</p>
+    <p class="small">Please share this page so others can take part too.</p>
+    <p><button type="button" class="link" id="share">Share this survey</button></p>
+  </section>
+
+  <footer>Bodubadhalu</footer>
+</main>
+
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script>
+(function () {
+  var Q = window.SURVEY_QUESTIONS, CHOICES = window.SURVEY_CHOICES, AGES = window.SURVEY_AGES;
+  var ENDPOINT = (window.SURVEY_ENDPOINT || "").trim();
+  var DONE_KEY = "bodubadhalu-survey-submitted";
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("survey");
+
+  if (!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) $("setup-warning").hidden = false;
+
+  // Build the proposals
+  var qWrap = $("questions");
+  Q.forEach(function (q, i) {
+    var fs = document.createElement("fieldset");
+    fs.className = "q";
+    fs.id = "fs-" + q.id;
+    var lg = document.createElement("legend");
+    var n = document.createElement("span"); n.className = "n"; n.textContent = String(i + 1).padStart(2, "0");
+    var t = document.createElement("span"); t.textContent = q.text;
+    lg.appendChild(n); lg.appendChild(t);
+    fs.appendChild(lg);
+    var ch = document.createElement("div"); ch.className = "choices";
+    CHOICES.forEach(function (c) {
+      var l = document.createElement("label");
+      var inp = document.createElement("input");
+      inp.type = "radio"; inp.name = q.id; inp.value = c;
+      var s = document.createElement("span"); s.textContent = c;
+      l.appendChild(inp); l.appendChild(s); ch.appendChild(l);
+    });
+    fs.appendChild(ch);
+    var err = document.createElement("div"); err.className = "err"; err.textContent = "Please choose one.";
+    fs.appendChild(err);
+    qWrap.appendChild(fs);
+  });
+
+  // Age group
+  AGES.forEach(function (a) {
+    var l = document.createElement("label");
+    var inp = document.createElement("input");
+    inp.type = "radio"; inp.name = "age"; inp.value = a;
+    var s = document.createElement("span"); s.textContent = a;
+    l.appendChild(inp); l.appendChild(s); $("ages").appendChild(l);
+  });
+  // Allow un-ticking the optional age group
+  $("ages").addEventListener("click", function (e) {
+    var inp = e.target.closest("label") && e.target.closest("label").querySelector("input");
+    if (!inp || e.target !== inp) return;
+    if (inp.dataset.was === "1") { inp.checked = false; inp.dataset.was = ""; }
+    else { [].forEach.call($("ages").querySelectorAll("input"), function (x) { x.dataset.was = ""; }); inp.dataset.was = "1"; }
+  });
+
+  function answered() {
+    return Q.filter(function (q) { return form.querySelector('input[name="' + q.id + '"]:checked'); }).length;
+  }
+  function updateProgress() {
+    var a = answered();
+    $("count").textContent = a + " of " + Q.length + " answered";
+    $("bar").style.width = (100 * a / Q.length) + "%";
+  }
+  form.addEventListener("change", function (e) {
+    var fs = e.target.closest(".q");
+    if (fs) fs.classList.remove("missing");
+    updateProgress();
+    if (answered() === Q.length) $("form-error").hidden = true;
+  });
+  $("comments").addEventListener("input", function () { $("comments-count").textContent = this.value.length; });
+
+  function showForm() {
+    $("already").hidden = true; $("done").hidden = true; $("form-section").hidden = false;
+  }
+  function showDone() {
+    $("form-section").hidden = true; $("already").hidden = true; $("done").hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  // One response per device (soft check: someone sharing a device can start a new one)
+  try {
+    if (localStorage.getItem(DONE_KEY)) { $("already").hidden = false; $("form-section").hidden = true; }
+  } catch (e) {}
+  $("start-new").addEventListener("click", function () {
+    try { localStorage.removeItem(DONE_KEY); } catch (e) {}
+    form.reset(); updateProgress(); showForm(); window.scrollTo(0, 0);
+  });
+
+  $("share").addEventListener("click", function () {
+    var url = location.href.split("#")[0];
+    if (navigator.share) navigator.share({ title: "Bodubadhalu · Tell us what you think", url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { $("share").textContent = "Link copied"; });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var errBox = $("form-error");
+    errBox.hidden = true;
+
+    var firstMissing = null;
+    Q.forEach(function (q) {
+      var fs = $("fs-" + q.id);
+      var ok = !!form.querySelector('input[name="' + q.id + '"]:checked');
+      fs.classList.toggle("missing", !ok);
+      if (!ok && !firstMissing) firstMissing = fs;
+    });
+    if (firstMissing) {
+      errBox.textContent = "Please choose Agree, Not sure or Disagree for every proposal (" + (Q.length - answered()) + " left).";
+      errBox.hidden = false;
+      firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) {
+      errBox.textContent = "This survey isn't connected to its Google Sheet yet, so your answers can't be saved.";
+      errBox.hidden = false;
+      return;
+    }
+
+    var data = new URLSearchParams();
+    Q.forEach(function (q) { data.append(q.id, form.querySelector('input[name="' + q.id + '"]:checked').value); });
+    data.append("comments", $("comments").value.trim());
+    data.append("name", $("name").value.trim());
+    data.append("island", $("island").value.trim());
+    var age = form.querySelector('input[name="age"]:checked');
+    data.append("age", age ? age.value : "");
+    data.append("website", $("website").value);
+    data.append("lang", navigator.language || "");
+
+    var btn = $("submit");
+    btn.disabled = true; btn.textContent = "Sending…";
+
+    // Google Apps Script doesn't send CORS headers on POST, so the reply can't be read:
+    // a request that reaches Google counts as sent; a network failure throws.
+    fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: data })
+      .then(function () {
+        try { localStorage.setItem(DONE_KEY, new Date().toISOString()); } catch (e) {}
+        showDone();
+      })
+      .catch(function () {
+        errBox.textContent = "We couldn't send your answers. Please check your internet connection and try again.";
+        errBox.hidden = false;
+      })
+      .then(function () { btn.disabled = false; btn.textContent = "Send my views"; });
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>

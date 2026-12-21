@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bodubadhalu · Survey results</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .stat { display: flex; gap: 48px; margin: 0 0 48px; }
+  .stat div { font-size: 13px; color: var(--muted); }
+  .stat b { display: block; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .goal { height: 2px; background: var(--line); margin: 10px 0 6px; width: 160px; }
+  .goal i { display: block; height: 100%; background: var(--ink); }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; }
+  .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; background: var(--c); }
+  .row { padding: 20px 0; border-top: 1px solid var(--line); }
+  .row p { margin: 0 0 12px; font-weight: 500; }
+  .row p .n { color: var(--faint); font-size: 13px; margin-right: 10px; font-variant-numeric: tabular-nums; }
+  .stack { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: var(--line); gap: 2px; }
+  .stack i { display: block; height: 100%; min-width: 0; }
+  .nums { display: flex; gap: 18px; font-size: 13px; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <img src="logo.png" alt="Bodubadhalu" width="518" height="199">
+    <span>Survey results</span>
+  </div>
+</header>
+<main class="wrap">
+    <h1>What people think so far</h1>
+  <p class="lead" style="margin-bottom:40px">Totals from everyone who has responded. Updates every minute.</p>
+  <div id="status" class="notice">Loading…</div>
+
+  <div id="results" hidden>
+    <div class="stat">
+      <div>Responses<b id="total">0</b>
+        <div class="goal" title="Goal: 200"><i id="goal"></i></div>
+        <span class="small" id="goal-text"></span>
+      </div>
+      <div>Last updated<b id="updated" style="font-size:20px;margin-top:14px;font-weight:600"></b></div>
+    </div>
+    <div class="legend">
+      <span style="--c:var(--agree)">Agree</span>
+      <span style="--c:var(--unsure)">Not sure</span>
+      <span style="--c:var(--disagree)">Disagree</span>
+    </div>
+    <div id="rows"></div>
+    <h2>Age groups</h2>
+    <div id="ages" class="row" style="border-top:0;padding-top:0"></div>
+    <p class="small" style="margin-top:32px">The full responses, including names and comments, are in the Google Sheet.</p>
+  </div>
+  <footer>Bodubadhalu</footer>
+</main>
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script>
+(function () {
+  var GOAL = 200;
+  var ENDPOINT = (window.SURVEY_ENDPOINT || "").trim();
+  var $ = function (id) { return document.getElementById(id); };
+  var COLORS = { "Agree": "var(--agree)", "Not sure": "var(--unsure)", "Disagree": "var(--disagree)" };
+
+  function bar(counts, keys, colorOf) {
+    var total = keys.reduce(function (s, k) { return s + (counts[k] || 0); }, 0);
+    var wrap = document.createElement("div");
+    var stack = document.createElement("div"); stack.className = "stack";
+    var nums = document.createElement("div"); nums.className = "nums";
+    keys.forEach(function (k) {
+      var v = counts[k] || 0, pct = total ? Math.round(100 * v / total) : 0;
+      var seg = document.createElement("i");
+      seg.style.width = (total ? 100 * v / total : 0) + "%";
+      seg.style.background = colorOf(k);
+      seg.title = k + ": " + v;
+      stack.appendChild(seg);
+      var s = document.createElement("span"); s.textContent = k + " " + v + " (" + pct + "%)";
+      nums.appendChild(s);
+    });
+    wrap.appendChild(stack); wrap.appendChild(nums);
+    return wrap;
+  }
+
+  function render(d) {
+    $("status").hidden = true; $("results").hidden = false;
+    $("total").textContent = d.total;
+    $("goal").style.width = Math.min(100, 100 * d.total / GOAL) + "%";
+    $("goal-text").textContent = d.total >= GOAL ? "Goal of " + GOAL + " reached" : (GOAL - d.total) + " to go to reach " + GOAL;
+    $("updated").textContent = new Date(d.updated).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    var rows = $("rows"); rows.textContent = "";
+    window.SURVEY_QUESTIONS.forEach(function (q, i) {
+      var r = document.createElement("div"); r.className = "row";
+      var p = document.createElement("p"); var n = document.createElement("span"); n.className = "n"; n.textContent = String(i + 1).padStart(2, "0"); p.appendChild(n); p.appendChild(document.createTextNode(q.text));
+      r.appendChild(p);
+      r.appendChild(bar(d.questions[q.id] || {}, window.SURVEY_CHOICES, function (k) { return COLORS[k]; }));
+      rows.appendChild(r);
+    });
+    var shades = ["#111", "#6b6b66", "#c8c6bc", "#f8b018"];
+    var ages = $("ages"); ages.textContent = "";
+    ages.appendChild(bar(d.ages || {}, window.SURVEY_AGES, function (k) { return shades[window.SURVEY_AGES.indexOf(k)]; }));
+  }
+
+  function load() {
+    if (!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) {
+      $("status").textContent = "Not connected yet: add the Google Apps Script link to config.js.";
+      $("status").className = "notice error";
+      return;
+    }
+    fetch(ENDPOINT).then(function (r) { return r.json(); }).then(render).catch(function () {
+      $("status").hidden = false;
+      $("status").textContent = "Couldn't load the totals. Retrying…";
+    });
+  }
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>
