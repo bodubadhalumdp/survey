@@ -41,7 +41,8 @@ GitHub Pages on a free account only publishes **public** repositories. If the re
 
 ## Good to know
 
-- **Changing questions:** edit both `questions.js` and the `QUESTIONS` list in the Apps Script, then use **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. This keeps the same URL.
+- **Changing questions:** edit `questions.js` only. The sheet adds a column for a new question the first time someone answers it. Give every new question a new id starting with `q`, and never reuse or change an existing id: the id is what links a question to its column (it's kept as a note on the column's header cell, so don't delete those notes).
+- **Updating the Apps Script:** if `apps-script.gs` changes, paste it in again and use **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. This keeps the same URL.
 - **One response per device:** the page remembers a device that already responded. On a device shared at a workshop, tap "start a new response" for the next person. This check isn't foolproof: anyone can clear it.
 - **Limits:** a free Google account handles thousands of submissions a day, far more than 200.
 - **Privacy:** a name is optional and no contact details are collected. The results page shows totals only. Names, comments and island/atoll stay in the sheet.
