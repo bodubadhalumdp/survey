@@ -10,6 +10,13 @@ A static survey site served by GitHub Pages from `main` at https://bodubadhalumd
 - Removing a question hides it from the survey and the results page. Its column and past answers stay in the sheet.
 - The paper form numbers questions 1–13; the page numbers them by their order in `questions.js`.
 
+## While the old Apps Script is still deployed
+
+The live Apps Script is still the first version, which has columns only for the 13 original questions. Until the owner deploys the current `apps-script.gs`, `window.SURVEY_SHEET_COLUMNS` in `config.js` lists those 13 ids:
+- Answers to any other question are saved at the start of the Comments column as `[Extra question] <question>: <answer>`. Adding questions is safe.
+- Never remove one of the 13 original questions while this list is set: the old script rejects any response missing one of them, and the page can't tell.
+- To check which script is live, POST `__questions=[]` to the Web app URL: the new script answers `no answers`, the old one `missing q01_split_president`. Once the new one answers, set `window.SURVEY_SHEET_COLUMNS = null`.
+
 ## Other notes
 
 - Keep the design minimal: black and white with the brand yellow `#f8b018` as a small accent (see `style.css`).

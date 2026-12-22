@@ -207,7 +207,12 @@
     Q.forEach(function (q) { data.append(q.id, form.querySelector('input[name="' + q.id + '"]:checked').value); });
     // The sheet adds a column for any question it hasn't seen before.
     data.append("__questions", JSON.stringify(Q.map(function (q) { return [q.id, q.text]; })));
-    data.append("comments", $("comments").value.trim());
+    // Answers the live sheet has no column for yet go at the start of Comments (see config.js).
+    var cols = window.SURVEY_SHEET_COLUMNS;
+    var extras = Array.isArray(cols) ? Q.filter(function (q) { return cols.indexOf(q.id) === -1; }).map(function (q) {
+      return "[Extra question] " + q.text + ": " + data.get(q.id);
+    }) : [];
+    data.append("comments", extras.concat($("comments").value.trim() ? [$("comments").value.trim()] : []).join("\n"));
     data.append("name", $("name").value.trim());
     data.append("island", $("island").value.trim());
     var age = form.querySelector('input[name="age"]:checked');
