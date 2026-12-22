@@ -45,7 +45,7 @@
     <form id="survey" novalidate>
       <div id="questions"></div>
 
-      <h2><label for="comments">Anything else you'd like to tell us?</label> <span class="optional">(optional)</span></h2>
+      <h2><label for="comments">More feedback</label> <span class="optional">(optional)</span></h2>
       <div class="field">
         <textarea id="comments" name="comments" maxlength="2000"></textarea>
         <div class="counter"><span id="comments-count">0</span> / 2000</div>
@@ -212,6 +212,11 @@
     var extras = Array.isArray(cols) ? Q.filter(function (q) { return cols.indexOf(q.id) === -1; }).map(function (q) {
       return "[Extra question] " + q.text + ": " + data.get(q.id);
     }) : [];
+    // The live sheet rejects a response missing any of its columns, so a removed question is sent
+    // as "Not sure" and the row says which columns to ignore.
+    var notAsked = Array.isArray(cols) ? cols.filter(function (id) { return !Q.some(function (q) { return q.id === id; }); }) : [];
+    notAsked.forEach(function (id) { data.append(id, "Not sure"); });
+    if (notAsked.length) extras.unshift("[Not asked: " + notAsked.map(function (id) { return "Q" + parseInt(id.slice(1), 10); }).join(", ") + " - ignore these columns for this row]");
     data.append("comments", extras.concat($("comments").value.trim() ? [$("comments").value.trim()] : []).join("\n"));
     data.append("name", $("name").value.trim());
     data.append("island", $("island").value.trim());

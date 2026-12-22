@@ -8,13 +8,13 @@ A static survey site served by GitHub Pages from `main` at https://bodubadhalumd
 - Every question needs a unique id that starts with `q` and contains only letters, digits, `_` or `-`, for example `q14_term_limits`.
 - Never change or reuse an existing id. A changed id is treated as a new question with a new column, and the old answers stop showing on the results page. To fix a typo in a question's text, keep its id.
 - Removing a question hides it from the survey and the results page. Its column and past answers stay in the sheet.
-- The paper form numbers questions 1–13; the page numbers them by their order in `questions.js`.
+- The paper form numbers questions 1–13; the page numbers them by their order in `questions.js`, so after removals the numbers differ.
 
 ## While the old Apps Script is still deployed
 
 The live Apps Script is still the first version, which has columns only for the 13 original questions. Until the owner deploys the current `apps-script.gs`, `window.SURVEY_SHEET_COLUMNS` in `config.js` lists those 13 ids:
 - Answers to any other question are saved at the start of the Comments column as `[Extra question] <question>: <answer>`. Adding questions is safe.
-- Never remove one of the 13 original questions while this list is set: the old script rejects any response missing one of them, and the page can't tell.
+- The old script rejects any response missing one of the 13, so a question removed from `questions.js` is still sent as "Not sure", and Comments starts with `[Not asked: Q3, Q8, Q9 - ignore these columns for this row]`. Questions 3, 8 and 9 were removed this way on 22 December, and questions 1, 2, 6, 7, 11, 12 and 13 were reworded (the sheet's column headers still show the old wording).
 - To check which script is live, POST `__questions=[]` to the Web app URL: the new script answers `no answers`, the old one `missing q01_split_president`. Once the new one answers, set `window.SURVEY_SHEET_COLUMNS = null`.
 
 ## Other notes
