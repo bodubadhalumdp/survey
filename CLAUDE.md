@@ -10,12 +10,11 @@ A static survey site served by GitHub Pages from `main` at https://bodubadhalumd
 - Removing a question hides it from the survey and the results page. Its column and past answers stay in the sheet.
 - The paper form numbers questions 1–13; the page numbers them by their order in `questions.js`, so after removals the numbers differ.
 
-## While the old Apps Script is still deployed
+## History of the sheet
 
-The live Apps Script is still the first version, which has columns only for the 13 original questions. Until the owner deploys the current `apps-script.gs`, `window.SURVEY_SHEET_COLUMNS` in `config.js` lists those 13 ids:
-- Answers to any other question are saved at the start of the Comments column as `[Extra question] <question>: <answer>`. Adding questions is safe.
-- The old script rejects any response missing one of the 13, so a question removed from `questions.js` is still sent as "Not sure", and Comments starts with `[Not asked: Q3, Q8, Q9 - ignore these columns for this row]`. Questions 3, 8 and 9 were removed this way on 22 December, and questions 1, 2, 6, 7, 11, 12 and 13 were reworded (the sheet's column headers still show the old wording).
-- To check which script is live, POST `__questions=[]` to the Web app URL: the new script answers `no answers`, the old one `missing q01_split_president`. Once the new one answers, set `window.SURVEY_SHEET_COLUMNS = null`.
+- Until 23 December the first Apps Script was live. It had columns only for the 13 original questions, so `config.js` listed them in `window.SURVEY_SHEET_COLUMNS`: answers to other questions went at the start of Comments as `[Extra question] <question>: <answer>`, and removed questions were sent as "Not sure" with Comments starting `[Not asked: Q3, Q8, Q9 - ignore these columns for this row]`.
+- On 22 December questions 3, 8 and 9 were removed and questions 1, 2, 6, 7, 11, 12 and 13 were reworded. The sheet's column headers may still show the old wording.
+- Since 23 December the current `apps-script.gs` is live at the URL in `config.js`, and `SURVEY_SHEET_COLUMNS` is `null`. To check which script a URL runs, POST `__questions=[]` to it: the current script answers `no answers`, the first one `missing q01_split_president`.
 
 ## Other notes
 
